@@ -1,0 +1,1853 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes"/>
+<title>🏥 Controle de Licenças de Saúde</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --rosa-900:#4a0a2a;
+  --rosa-800:#7b1048;
+  --rosa-700:#a01560;
+  --rosa-600:#c41f78;
+  --rosa-500:#e8328f;
+  --rosa-400:#f06aaa;
+  --rosa-300:#f7a8cc;
+  --rosa-200:#fbd5e8;
+  --rosa-100:#fdeef5;
+  --rosa-50 :#fff5f9;
+  --branco:#ffffff;
+  --cinza-100:#f8f9fa;
+  --cinza-200:#e9ecef;
+  --cinza-400:#ced4da;
+  --cinza-600:#6c757d;
+  --cinza-800:#343a40;
+  --verde:#1a7f4b;
+  --verde-bg:#d4edda;
+  --vermelho:#c0392b;
+  --vermelho-bg:#fde8e6;
+  --amarelo:#856404;
+  --amarelo-bg:#fff3cd;
+  --azul:#0d6efd;
+  --shadow-sm:0 1px 4px rgba(164,21,96,.12);
+  --shadow:0 3px 16px rgba(164,21,96,.16);
+  --shadow-lg:0 8px 32px rgba(164,21,96,.22);
+  --radius:10px;
+  --radius-lg:14px;
+  --font:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;
+}
+body{font-family:var(--font);background:var(--rosa-50);color:var(--cinza-800);min-height:100vh;display:flex}
+
+/* ── MENU HAMBÚRGUER ── */
+.menu-toggle {
+  display: none;
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  z-index: 300;
+  background: var(--rosa-700);
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-size: 1.4rem;
+  cursor: pointer;
+  box-shadow: 0 2px 12px rgba(74,10,42,.3);
+  transition: all .3s ease;
+  line-height: 1;
+}
+.menu-toggle:hover {
+  background: var(--rosa-800);
+  transform: scale(1.05);
+}
+.menu-toggle.active {
+  left: 270px;
+  background: var(--rosa-500);
+}
+.menu-toggle:active {
+  transform: scale(0.95);
+}
+
+.sidebar-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.5);
+  z-index: 199;
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  animation: fadeIn .3s ease;
+}
+.sidebar-overlay.active {
+  display: block;
+}
+
+/* ── SIDEBAR ── */
+.sidebar{
+  width:250px;min-height:100vh;
+  background:linear-gradient(180deg,var(--rosa-900) 0%,var(--rosa-800) 60%,var(--rosa-700) 100%);
+  color:#fff;display:flex;flex-direction:column;
+  position:fixed;top:0;left:0;height:100vh;
+  box-shadow:3px 0 20px rgba(74,10,42,.35);z-index:200;
+  transition: transform .35s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.sidebar-logo{
+  padding:24px 20px 18px;
+  border-bottom:1px solid rgba(255,255,255,.12);
+  display:flex;align-items:center;gap:12px;
+}
+.sidebar-logo .logo-icon{
+  width:44px;height:44px;background:var(--rosa-500);
+  border-radius:12px;display:flex;align-items:center;justify-content:center;
+  font-size:1.4rem;box-shadow:0 2px 8px rgba(0,0,0,.25);
+}
+.sidebar-logo-text h2{font-size:.95rem;font-weight:700;line-height:1.2;color:#fff}
+.sidebar-logo-text p{font-size:.68rem;color:var(--rosa-300);margin-top:2px}
+.nav-section-title{padding:16px 20px 6px;font-size:.65rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--rosa-300)}
+.nav-item{display:flex;align-items:center;gap:12px;padding:11px 20px;cursor:pointer;font-size:.88rem;border-left:3px solid transparent;transition:all .2s;color:rgba(255,255,255,.80);-webkit-tap-highlight-color:transparent}
+.nav-item:hover{background:rgba(255,255,255,.08);color:#fff}
+.nav-item.active{background:rgba(232,50,143,.25);border-left-color:var(--rosa-400);color:#fff}
+.nav-item .nav-icon{font-size:1.05rem;width:22px;text-align:center}
+.nav-badge{margin-left:auto;background:var(--rosa-500);color:#fff;font-size:.68rem;font-weight:700;padding:2px 7px;border-radius:20px}
+.sidebar-footer{margin-top:auto;padding:16px 20px;border-top:1px solid rgba(255,255,255,.10);font-size:.70rem;color:var(--rosa-300)}
+#sidebar-clock{font-size:.85rem;font-weight:600;color:var(--rosa-200);margin-bottom:3px}
+
+/* ── MAIN ── */
+.main{margin-left:250px;padding:28px;flex:1;min-height:100vh;transition: margin-left .35s cubic-bezier(0.4, 0, 0.2, 1)}
+.page{display:none;animation:fadeIn .25s ease}
+.page.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── PAGE HEADER ── */
+.page-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:24px;flex-wrap:wrap;gap:12px}
+.page-header-left h1{font-size:1.5rem;font-weight:700;color:var(--rosa-800)}
+.page-header-left p{font-size:.85rem;color:var(--cinza-600);margin-top:3px}
+
+/* ── CARDS ── */
+.cards-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px;margin-bottom:24px}
+.card-stat{background:var(--branco);border-radius:var(--radius-lg);padding:20px;box-shadow:var(--shadow-sm);border-top:4px solid var(--rosa-500);display:flex;align-items:center;gap:14px;transition:transform .2s,box-shadow .2s}
+.card-stat:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
+.card-stat.c-verde{border-top-color:var(--verde)}
+.card-stat.c-vermelho{border-top-color:var(--vermelho)}
+.card-stat.c-amarelo{border-top-color:#e0a800}
+.card-stat.c-azul{border-top-color:var(--azul)}
+.card-stat.c-rosa{border-top-color:var(--rosa-600)}
+.stat-icon{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.4rem;flex-shrink:0}
+.c-verde .stat-icon{background:#d4edda}
+.c-vermelho .stat-icon{background:#fde8e6}
+.c-amarelo .stat-icon{background:#fff3cd}
+.c-azul .stat-icon{background:#cce5ff}
+.c-rosa .stat-icon{background:var(--rosa-100)}
+.card-stat:not([class*="c-"]) .stat-icon{background:var(--rosa-100)}
+.stat-info h3{font-size:1.85rem;font-weight:700;line-height:1}
+.stat-info p{font-size:.75rem;color:var(--cinza-600);margin-top:4px}
+.c-verde .stat-info h3{color:var(--verde)}
+.c-vermelho .stat-info h3{color:var(--vermelho)}
+.c-amarelo .stat-info h3{color:var(--amarelo)}
+.c-azul .stat-info h3{color:var(--azul)}
+.c-rosa .stat-info h3{color:var(--rosa-700)}
+
+/* ── PANEL ── */
+.panel{background:var(--branco);border-radius:var(--radius-lg);box-shadow:var(--shadow-sm);overflow:hidden;margin-bottom:22px}
+.panel-header{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px solid var(--rosa-200);background:linear-gradient(135deg,var(--rosa-50),var(--branco));flex-wrap:wrap;gap:10px}
+.panel-header h3{font-size:.98rem;font-weight:700;color:var(--rosa-800);display:flex;align-items:center;gap:7px}
+
+/* ── TABLE ── */
+table{width:100%;border-collapse:collapse}
+thead{background:linear-gradient(135deg,var(--rosa-100),var(--rosa-50))}
+th{padding:11px 14px;text-align:left;font-size:.72rem;text-transform:uppercase;letter-spacing:.05em;color:var(--rosa-800);font-weight:700;white-space:nowrap}
+td{padding:12px 14px;font-size:.85rem;border-top:1px solid var(--rosa-100)}
+tr:hover td{background:var(--rosa-50)}
+.no-data{text-align:center;padding:40px 20px;color:var(--cinza-600);font-size:.9rem}
+.no-data .no-data-icon{font-size:2.5rem;margin-bottom:10px}
+
+/* ── BADGES ── */
+.badge{display:inline-flex;align-items:center;gap:5px;padding:4px 11px;border-radius:20px;font-size:.73rem;font-weight:700}
+.badge-em-licenca{background:var(--rosa-200);color:var(--rosa-800)}
+.badge-finalizada{background:var(--verde-bg);color:var(--verde)}
+.badge-critico{background:var(--vermelho-bg);color:var(--vermelho);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.6}}
+.badge-vencendo{background:var(--amarelo-bg);color:var(--amarelo)}
+
+/* ── BOTÕES ── */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:9px 18px;border-radius:8px;border:none;cursor:pointer;font-size:.84rem;font-weight:600;font-family:var(--font);transition:all .2s;text-decoration:none;-webkit-tap-highlight-color:transparent}
+.btn-primary{background:linear-gradient(135deg,var(--rosa-600),var(--rosa-700));color:#fff;box-shadow:0 2px 8px rgba(196,31,120,.3)}
+.btn-primary:hover{background:linear-gradient(135deg,var(--rosa-700),var(--rosa-800));transform:translateY(-1px)}
+.btn-primary:active{transform:scale(0.97)}
+.btn-success{background:linear-gradient(135deg,#28a745,#1e7e34);color:#fff}
+.btn-success:hover{background:linear-gradient(135deg,#218838,#19692c);transform:translateY(-1px)}
+.btn-success:active{transform:scale(0.97)}
+.btn-warning{background:linear-gradient(135deg,#ffc107,#e0a800);color:#212529}
+.btn-danger{background:linear-gradient(135deg,#dc3545,#c82333);color:#fff}
+.btn-danger:hover{background:linear-gradient(135deg,#c82333,#a71d2a);transform:translateY(-1px)}
+.btn-danger:active{transform:scale(0.97)}
+.btn-outline{background:transparent;border:2px solid var(--rosa-500);color:var(--rosa-700)}
+.btn-outline:hover{background:var(--rosa-500);color:#fff}
+.btn-info{background:linear-gradient(135deg,#17a2b8,#138496);color:#fff}
+.btn-sm{padding:5px 11px;font-size:.76rem;border-radius:6px}
+.btn-icon{padding:6px 9px;font-size:.85rem;border-radius:6px}
+
+/* ── FORMS ── */
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.form-grid .full{grid-column:1/-1}
+.form-group{display:flex;flex-direction:column;gap:5px}
+.form-group label{font-size:.80rem;font-weight:700;color:var(--rosa-800);display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.form-group label .req{color:var(--vermelho)}
+.form-control{border:1.5px solid var(--rosa-200);border-radius:7px;padding:9px 13px;font-size:.87rem;font-family:var(--font);background:var(--branco);color:var(--cinza-800);transition:border-color .2s,box-shadow .2s;width:100%;-webkit-appearance:none;appearance:none}
+.form-control:focus{outline:none;border-color:var(--rosa-500);box-shadow:0 0 0 3px rgba(232,50,143,.15)}
+.form-control.error{border-color:var(--vermelho)}
+select.form-control{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%236c757d' stroke-width='2' fill='none'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:36px}
+
+/* ── DATALIST hint ── */
+.datalist-hint{font-size:.68rem;color:var(--rosa-600);margin-top:3px;display:flex;align-items:center;gap:4px}
+
+.input-icon-wrap{position:relative}
+.input-icon-wrap .input-icon{position:absolute;left:11px;top:50%;transform:translateY(-50%);font-size:.95rem;pointer-events:none}
+.input-icon-wrap .form-control{padding-left:34px}
+.field-error{font-size:.73rem;color:var(--vermelho);margin-top:2px;display:none}
+.field-error.show{display:block}
+
+/* ── MODAL ── */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(74,10,42,.55);z-index:500;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.modal-overlay.open{display:flex;animation:fadeIn .2s ease}
+.modal{background:var(--branco);border-radius:var(--radius-lg);width:100%;max-width:700px;max-height:92vh;overflow-y:auto;box-shadow:var(--shadow-lg);animation:slideUp .25s ease}
+@keyframes slideUp{from{transform:translateY(24px);opacity:0}to{transform:translateY(0);opacity:1}}
+.modal-header{padding:20px 24px;border-bottom:2px solid var(--rosa-200);display:flex;justify-content:space-between;align-items:center;background:linear-gradient(135deg,var(--rosa-100),var(--branco));position:sticky;top:0;z-index:1}
+.modal-header h3{font-size:1.05rem;font-weight:700;color:var(--rosa-800);display:flex;align-items:center;gap:8px}
+.modal-close{background:var(--rosa-200);border:none;width:30px;height:30px;border-radius:50%;cursor:pointer;font-size:1rem;color:var(--rosa-800);display:flex;align-items:center;justify-content:center;transition:all .2s}
+.modal-close:hover{background:var(--rosa-500);color:#fff}
+.modal-body{padding:24px}
+.modal-footer{padding:16px 24px;border-top:1px solid var(--rosa-200);display:flex;justify-content:flex-end;gap:10px;background:var(--rosa-50);flex-wrap:wrap}
+
+/* ── TOAST ── */
+#toast-container{position:fixed;bottom:24px;right:24px;z-index:9999;display:flex;flex-direction:column;gap:8px;max-width:90vw}
+.toast{display:flex;align-items:center;gap:10px;padding:12px 18px;border-radius:10px;color:#fff;font-size:.85rem;font-weight:600;box-shadow:var(--shadow);animation:toastIn .3s ease;min-width:240px}
+.toast-success{background:linear-gradient(135deg,var(--verde),#1a6e42)}
+.toast-error{background:linear-gradient(135deg,var(--vermelho),#962d22)}
+.toast-warning{background:linear-gradient(135deg,#e0a800,#c79100);color:#212529}
+.toast-info{background:linear-gradient(135deg,var(--rosa-600),var(--rosa-800))}
+@keyframes toastIn{from{transform:translateX(60px);opacity:0}to{transform:translateX(0);opacity:1}}
+
+/* ── DIAS CHIP ── */
+.dias-chip{display:inline-block;padding:3px 10px;border-radius:20px;font-size:.75rem;font-weight:700}
+.dias-ok{background:var(--rosa-100);color:var(--rosa-700)}
+.dias-aviso{background:var(--amarelo-bg);color:var(--amarelo)}
+.dias-critico{background:var(--vermelho-bg);color:var(--vermelho)}
+.dias-zero{background:var(--verde-bg);color:var(--verde)}
+
+/* ── PROGRESS ── */
+.progress-wrap{width:100%;background:var(--rosa-100);border-radius:10px;height:8px;overflow:hidden}
+.progress-bar{height:100%;border-radius:10px;transition:width .5s ease;background:linear-gradient(90deg,var(--rosa-400),var(--rosa-600))}
+.timeline-bar{margin:16px 0;padding:12px 16px;background:var(--rosa-50);border-radius:8px;border:1px solid var(--rosa-200)}
+.timeline-labels{display:flex;justify-content:space-between;font-size:.72rem;color:var(--cinza-600);margin-bottom:6px}
+
+/* ── GRÁFICOS HORIZONTAIS ── */
+.chart-container {
+  padding: 16px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.hbar-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 4px 0;
+}
+
+.hbar-label {
+  min-width: 80px;
+  font-size: .75rem;
+  font-weight: 600;
+  color: var(--cinza-800);
+  text-align: right;
+  line-height: 1.2;
+  flex-shrink: 0;
+}
+
+.hbar-track {
+  flex: 1;
+  height: 22px;
+  background: var(--rosa-100);
+  border-radius: 11px;
+  overflow: hidden;
+  position: relative;
+  min-width: 60px;
+}
+
+.hbar-fill {
+  height: 100%;
+  border-radius: 11px;
+  transition: width .6s ease;
+  min-width: 4px;
+  background: linear-gradient(90deg, var(--rosa-400), var(--rosa-600));
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding-right: 6px;
+}
+
+.hbar-value {
+  font-size: .70rem;
+  font-weight: 700;
+  color: #fff;
+  text-shadow: 0 1px 3px rgba(0,0,0,0.3);
+  white-space: nowrap;
+}
+
+.hbar-empty {
+  padding: 30px 0;
+  text-align: center;
+  color: var(--cinza-600);
+  font-size: .85rem;
+  width: 100%;
+}
+
+.hbar-fill.cor-0 { background: linear-gradient(90deg, var(--rosa-500), var(--rosa-600)); }
+.hbar-fill.cor-1 { background: linear-gradient(90deg, #e74c3c, #c0392b); }
+.hbar-fill.cor-2 { background: linear-gradient(90deg, #f39c12, #d68910); }
+.hbar-fill.cor-3 { background: linear-gradient(90deg, #2ecc71, #27ae60); }
+.hbar-fill.cor-4 { background: linear-gradient(90deg, #3498db, #2980b9); }
+.hbar-fill.cor-5 { background: linear-gradient(90deg, #9b59b6, #8e44ad); }
+
+.two-col-charts{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:22px}
+
+/* ── DETAIL ── */
+.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.detail-item{background:var(--rosa-50);border-radius:8px;padding:12px;border-left:3px solid var(--rosa-400)}
+.detail-item .d-label{font-size:.70rem;font-weight:700;color:var(--rosa-700);text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px}
+.detail-item .d-value{font-size:.90rem;color:var(--cinza-800);font-weight:500}
+.detail-item.full{grid-column:1/-1}
+
+/* ── FILTROS ── */
+.filtros-wrap{background:var(--branco);border-radius:var(--radius-lg);padding:18px 20px;box-shadow:var(--shadow-sm);margin-bottom:18px;border:1px solid var(--rosa-200)}
+.filtros-wrap h4{font-size:.85rem;font-weight:700;color:var(--rosa-800);margin-bottom:12px;display:flex;align-items:center;gap:6px}
+.filtros-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+
+/* ── TAG LIVRE ── */
+.tag-livre{
+  display:inline-flex;align-items:center;gap:4px;
+  background:var(--rosa-100);color:var(--rosa-700);
+  font-size:.65rem;font-weight:700;padding:2px 7px;
+  border-radius:20px;border:1px solid var(--rosa-300);
+  margin-left:6px;vertical-align:middle;
+}
+
+/* ── RESPONSIVO ── */
+@media(max-width:768px) {
+  .menu-toggle {
+    display: block !important;
+  }
+  .sidebar {
+    position: fixed;
+    left: 0;
+    top: 0;
+    height: 100vh;
+    width: 280px;
+    transform: translateX(-100%);
+    transition: transform .35s cubic-bezier(0.4, 0, 0.2, 1);
+    z-index: 200;
+    box-shadow: none;
+  }
+  .sidebar.open {
+    transform: translateX(0);
+    box-shadow: 3px 0 30px rgba(0,0,0,0.3);
+  }
+  .main {
+    margin-left: 0 !important;
+    padding: 16px;
+    padding-top: 70px;
+  }
+  .page-header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .page-header-left h1 {
+    font-size: 1.2rem;
+  }
+  .cards-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .card-stat {
+    padding: 14px;
+  }
+  .card-stat .stat-info h3 {
+    font-size: 1.3rem;
+  }
+  .two-col-charts {
+    grid-template-columns: 1fr;
+  }
+  .filtros-grid {
+    grid-template-columns: 1fr;
+  }
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+  .form-grid .full {
+    grid-column: 1;
+  }
+  .modal {
+    max-width: 100%;
+    margin: 10px;
+    max-height: 95vh;
+  }
+  .detail-grid {
+    grid-template-columns: 1fr;
+  }
+  table {
+    font-size: 0.75rem;
+  }
+  th, td {
+    padding: 8px 6px;
+    white-space: nowrap;
+  }
+  .hbar-label {
+    min-width: 60px;
+    font-size: 0.68rem;
+  }
+  .btn {
+    font-size: 0.78rem;
+    padding: 7px 14px;
+    min-height: 44px;
+  }
+  .btn-sm {
+    min-height: 32px;
+    padding: 4px 10px;
+  }
+  .form-control, select, textarea {
+    font-size: 16px !important;
+    padding: 12px 14px;
+  }
+  .modal-body {
+    padding: 16px;
+  }
+  .panel-header {
+    padding: 12px 14px;
+  }
+  .panel-header h3 {
+    font-size: 0.85rem;
+  }
+  .card-stat .stat-icon {
+    width: 40px;
+    height: 40px;
+    font-size: 1.1rem;
+  }
+  #toast-container {
+    bottom: 16px;
+    right: 16px;
+    left: 16px;
+    max-width: 100%;
+  }
+  .toast {
+    min-width: auto;
+    width: 100%;
+    font-size: 0.8rem;
+  }
+}
+
+@media(max-width:420px) {
+  .cards-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .card-stat {
+    padding: 10px;
+    gap: 8px;
+  }
+  .card-stat .stat-icon {
+    width: 34px;
+    height: 34px;
+    font-size: 0.9rem;
+  }
+  .card-stat .stat-info h3 {
+    font-size: 1.1rem;
+  }
+  .card-stat .stat-info p {
+    font-size: 0.6rem;
+  }
+  .main {
+    padding: 10px;
+    padding-top: 65px;
+  }
+  .sidebar {
+    width: 260px;
+  }
+  .menu-toggle.active {
+    left: 250px;
+  }
+  .modal-body {
+    padding: 12px;
+  }
+  .modal-header {
+    padding: 12px 14px;
+  }
+  .modal-header h3 {
+    font-size: 0.9rem;
+  }
+  .modal-footer {
+    padding: 12px 14px;
+  }
+  .page-header-left h1 {
+    font-size: 1rem;
+  }
+  .panel {
+    margin-bottom: 14px;
+  }
+  .chart-container {
+    padding: 10px 14px;
+  }
+  .hbar-item {
+    gap: 8px;
+  }
+  .hbar-label {
+    min-width: 50px;
+    font-size: 0.6rem;
+  }
+  .hbar-track {
+    height: 18px;
+  }
+  .hbar-value {
+    font-size: 0.6rem;
+  }
+  .filtros-wrap {
+    padding: 12px 14px;
+  }
+  .sidebar-logo {
+    padding: 16px;
+  }
+  .sidebar-logo .logo-icon {
+    width: 36px;
+    height: 36px;
+    font-size: 1.1rem;
+  }
+  .sidebar-logo-text h2 {
+    font-size: 0.8rem;
+  }
+  .nav-item {
+    padding: 10px 16px;
+    font-size: 0.8rem;
+  }
+}
+
+@media print{
+  .sidebar,.no-print,.menu-toggle,.sidebar-overlay{display:none!important}
+  .main{margin-left:0!important;padding:0!important}
+  .page{display:block!important}
+  body{background:#fff!important}
+  .panel{box-shadow:none!important;border:1px solid #ddd!important}
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════ MENU HAMBÚRGUER ═══════ -->
+<button class="menu-toggle" onclick="toggleSidebar()" aria-label="Abrir menu">
+  ☰
+</button>
+
+<!-- ═══════ OVERLAY ═══════ -->
+<div class="sidebar-overlay" onclick="toggleSidebar()"></div>
+
+<!-- ═══════ SIDEBAR ═══════ -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-icon">🏥</div>
+    <div class="sidebar-logo-text">
+      <h2>LicençaSaúde</h2>
+      <p>Gestão de Afastamentos</p>
+    </div>
+  </div>
+  <p class="nav-section-title">Principal</p>
+  <div class="nav-item active" onclick="goto('dashboard')"><span class="nav-icon">📊</span>Dashboard</div>
+  <div class="nav-item" onclick="goto('licencas')"><span class="nav-icon">📋</span>Licenças<span class="nav-badge" id="badge-ativas">0</span></div>
+  <div class="nav-item" onclick="goto('servidores')"><span class="nav-icon">👥</span>Servidores</div>
+  <p class="nav-section-title">Relatórios</p>
+  <div class="nav-item" onclick="goto('relatorios')"><span class="nav-icon">📄</span>Relatórios</div>
+  <p class="nav-section-title">Sistema</p>
+  <div class="nav-item" onclick="goto('configuracoes')"><span class="nav-icon">⚙️</span>Configurações</div>
+  <div class="sidebar-footer">
+    <div id="sidebar-clock">--:--:--</div>
+    <div id="sidebar-date" style="font-size:.70rem;color:var(--rosa-300)"></div>
+    <div style="margin-top:6px">v2.1 · LicençaSaúde</div>
+  </div>
+</aside>
+
+<!-- ═══════ MAIN ═══════ -->
+<main class="main">
+
+  <!-- DASHBOARD -->
+  <div id="page-dashboard" class="page active">
+    <div class="page-header">
+      <div class="page-header-left"><h1>📊 Dashboard</h1><p>Visão geral em tempo real</p></div>
+      <button class="btn btn-primary no-print" onclick="abrirModal('licenca')">➕ Nova Licença</button>
+    </div>
+    <div class="cards-grid">
+      <div class="card-stat c-rosa"><div class="stat-icon">📋</div><div class="stat-info"><h3 id="d-total">0</h3><p>Total de Licenças</p></div></div>
+      <div class="card-stat c-vermelho"><div class="stat-icon">🏥</div><div class="stat-info"><h3 id="d-em">0</h3><p>Em Licença Agora</p></div></div>
+      <div class="card-stat c-amarelo"><div class="stat-icon">⚠️</div><div class="stat-info"><h3 id="d-critico">0</h3><p>Vencendo em 3 dias</p></div></div>
+      <div class="card-stat c-verde"><div class="stat-icon">✅</div><div class="stat-info"><h3 id="d-fin">0</h3><p>Finalizadas</p></div></div>
+      <div class="card-stat c-azul"><div class="stat-icon">📅</div><div class="stat-info"><h3 id="d-dias-total">0</h3><p>Dias Restantes (ativas)</p></div></div>
+    </div>
+    <div class="two-col-charts">
+      <div class="panel">
+        <div class="panel-header"><h3>📌 Por Tipo de Afastamento</h3></div>
+        <div id="chart-tipo" class="chart-container"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-header"><h3>🏢 Por Setor (Top 6)</h3></div>
+        <div id="chart-setor" class="chart-container"></div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-header">
+        <h3>⚡ Licenças Ativas — Atenção Imediata</h3>
+        <button class="btn btn-outline btn-sm" onclick="goto('licencas')">Ver todas →</button>
+      </div>
+      <div style="overflow-x:auto">
+        <table>
+          <thead><tr><th>👤 Servidor</th><th>🏢 Setor</th><th>📅 Saída</th><th>📅 Retorno</th><th>⏳ Dias Rest.</th><th>🔖 Status</th></tr></thead>
+          <tbody id="dash-table"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- LICENÇAS -->
+  <div id="page-licencas" class="page">
+    <div class="page-header">
+      <div class="page-header-left"><h1>📋 Licenças de Saúde</h1><p>Gerencie todos os afastamentos</p></div>
+      <button class="btn btn-primary no-print" onclick="abrirModal('licenca')">➕ Nova Licença</button>
+    </div>
+    <div class="filtros-wrap no-print">
+      <h4>🔍 Filtros e Busca</h4>
+      <div class="filtros-grid">
+        <div class="form-group">
+          <label>👤 Servidor</label>
+          <div class="input-icon-wrap">
+            <span class="input-icon">🔍</span>
+            <input type="text" class="form-control" id="f-nome" placeholder="Buscar nome…" oninput="renderLicencas()">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>🏢 Setor</label>
+          <select class="form-control" id="f-setor" onchange="renderLicencas()">
+            <option value="">Todos os setores</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>🏷️ Tipo de Afastamento</label>
+          <select class="form-control" id="f-tipo" onchange="renderLicencas()">
+            <option value="">Todos os tipos</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>🔖 Status</label>
+          <select class="form-control" id="f-status" onchange="renderLicencas()">
+            <option value="">Todos</option>
+            <option>Em Licença</option><option>Finalizada</option><option>Crítico</option><option>Vencendo</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-header">
+        <h3>📋 Todas as Licenças</h3>
+        <span id="count-licencas" style="font-size:.78rem;color:var(--cinza-600)"></span>
+      </div>
+      <div style="overflow-x:auto">
+        <table>
+          <thead><tr><th>#</th><th>👤 Servidor</th><th>🏢 Setor</th><th>🏷️ Tipo</th><th>📅 Saída</th><th>📅 Retorno</th><th>⏳ Dias Rest.</th><th>🔖 Status</th><th>Ações</th></tr></thead>
+          <tbody id="licencas-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- SERVIDORES -->
+  <div id="page-servidores" class="page">
+    <div class="page-header">
+      <div class="page-header-left"><h1>👥 Servidores</h1><p>Cadastro de funcionários</p></div>
+      <button class="btn btn-primary" onclick="abrirModal('servidor')">➕ Novo Servidor</button>
+    </div>
+    <div class="filtros-wrap no-print">
+      <div class="form-group">
+        <div class="input-icon-wrap" style="max-width:320px">
+          <span class="input-icon">🔍</span>
+          <input type="text" class="form-control" id="f-srv-busca" placeholder="Buscar por nome ou matrícula…" oninput="renderServidores()">
+        </div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-header">
+        <h3>👥 Servidores Cadastrados</h3>
+        <span id="count-servidores" style="font-size:.78rem;color:var(--cinza-600)"></span>
+      </div>
+      <div style="overflow-x:auto">
+        <table>
+          <thead><tr><th>#</th><th>👤 Nome</th><th>🏢 Setor</th><th>💼 Cargo</th><th>📞 Telefone</th><th>📧 E-mail</th><th>📋 Licenças</th><th>Ações</th></tr></thead>
+          <tbody id="servidores-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- RELATÓRIOS -->
+  <div id="page-relatorios" class="page">
+    <div class="page-header">
+      <div class="page-header-left"><h1>📄 Relatórios</h1><p>Gere, filtre e exporte</p></div>
+    </div>
+    <div class="filtros-wrap no-print">
+      <h4>🔎 Filtros do Relatório</h4>
+      <div class="filtros-grid">
+        <div class="form-group"><label>📅 Saída — De</label><input type="date" class="form-control" id="r-ini"></div>
+        <div class="form-group"><label>📅 Saída — Até</label><input type="date" class="form-control" id="r-fim"></div>
+        <div class="form-group"><label>👤 Servidor</label><input type="text" class="form-control" id="r-srv" placeholder="Nome ou matrícula"></div>
+        <div class="form-group"><label>🏢 Setor</label><select class="form-control" id="r-setor"><option value="">Todos</option></select></div>
+        <div class="form-group"><label>🏷️ Tipo</label><select class="form-control" id="r-tipo"><option value="">Todos</option></select></div>
+        <div class="form-group"><label>🔖 Status</label>
+          <select class="form-control" id="r-status">
+            <option value="">Todos</option><option>Em Licença</option><option>Finalizada</option><option>Crítico</option><option>Vencendo</option>
+          </select>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">
+        <button class="btn btn-primary" onclick="gerarRelatorio()">📊 Gerar Relatório</button>
+        <button class="btn btn-danger" onclick="exportarPDF()">🖨️ Exportar PDF</button>
+        <button class="btn btn-success" onclick="exportarXLS()">📥 Exportar XLS</button>
+        <button class="btn btn-outline" onclick="limparFiltrosRel()">🔄 Limpar</button>
+      </div>
+    </div>
+    <div id="rel-resultado" style="display:none">
+      <div class="cards-grid" id="rel-cards" style="margin-bottom:18px"></div>
+      <div class="panel">
+        <div class="panel-header"><h3>📄 Resultado</h3><span id="rel-count" style="font-size:.78rem;color:var(--cinza-600)"></span></div>
+        <div style="overflow-x:auto">
+          <table>
+            <thead><tr><th>#</th><th>👤 Servidor</th><th>🏢 Setor</th><th>💼 Cargo</th><th>🏷️ Tipo</th><th>📅 Saída</th><th>📅 Retorno</th><th>📆 Dias</th><th>⏳ Rest.</th><th>🔖 Status</th><th>📞 Tel.</th><th>📧 E-mail</th><th>📝 Obs.</th></tr></thead>
+            <tbody id="rel-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONFIGURAÇÕES -->
+  <div id="page-configuracoes" class="page">
+    <div class="page-header">
+      <div class="page-header-left"><h1>⚙️ Configurações</h1><p>Dados da organização</p></div>
+    </div>
+    <div class="panel" style="max-width:560px;padding:24px">
+      <h3 style="margin-bottom:18px;color:var(--rosa-800)">🏢 Dados da Organização</h3>
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <div class="form-group"><label>🏛️ Nome da Instituição</label><input type="text" class="form-control" id="cfg-inst" placeholder="Ex: Prefeitura Municipal"></div>
+        <div class="form-group"><label>🏢 Setor Responsável (RH)</label><input type="text" class="form-control" id="cfg-rh" placeholder="Ex: Departamento de RH"></div>
+        <div class="form-group"><label>👤 Responsável pelo Relatório</label><input type="text" class="form-control" id="cfg-resp" placeholder="Nome do responsável"></div>
+        <button class="btn btn-primary" style="align-self:flex-start" onclick="salvarConfig()">💾 Salvar</button>
+      </div>
+    </div>
+    <div class="panel" style="max-width:560px;padding:24px;margin-top:18px">
+      <h3 style="margin-bottom:14px;color:var(--rosa-800)">💾 Backup e Dados</h3>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn btn-info" onclick="exportarBackup()">📤 Exportar JSON</button>
+        <button class="btn btn-outline" onclick="document.getElementById('import-file').click()">📥 Importar JSON</button>
+        <button class="btn btn-danger" onclick="limparTudo()">🗑️ Limpar Tudo</button>
+      </div>
+      <input type="file" id="import-file" accept=".json" style="display:none" onchange="importarBackup(event)">
+    </div>
+  </div>
+
+</main>
+
+<!-- ═══════ MODAL LICENÇA ═══════ -->
+<div class="modal-overlay" id="modal-licenca">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="modal-lic-title">🏥 Nova Licença de Saúde</h3>
+      <button class="modal-close" onclick="fecharModal('licenca')">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="lic-id">
+      <div class="form-grid">
+
+        <div class="form-group full">
+          <label>👤 Servidor <span class="req">*</span></label>
+          <div class="input-icon-wrap">
+            <span class="input-icon">👤</span>
+            <select class="form-control" id="lic-servidor" onchange="preencherDadosServidor()">
+              <option value="">— Selecione o servidor —</option>
+            </select>
+          </div>
+          <span class="field-error" id="e-lic-servidor">Selecione um servidor.</span>
+          <div style="font-size:.70rem;color:var(--cinza-600);margin-top:3px">
+            💡 Cadastre o servidor em <strong>👥 Servidores</strong> para aparecer aqui automaticamente.
+          </div>
+        </div>
+
+        <div id="srv-info-box" style="display:none;grid-column:1/-1">
+          <div style="background:var(--rosa-50);border:1px solid var(--rosa-200);border-radius:8px;padding:12px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;font-size:.78rem">
+            <div><span style="color:var(--rosa-700);font-weight:700">🏢 Setor:</span><br><span id="si-setor">—</span></div>
+            <div><span style="color:var(--rosa-700);font-weight:700">💼 Cargo:</span><br><span id="si-cargo">—</span></div>
+            <div><span style="color:var(--rosa-700);font-weight:700">📞 Telefone:</span><br><span id="si-tel">—</span></div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>📅 Data de Saída <span class="req">*</span></label>
+          <div class="input-icon-wrap">
+            <span class="input-icon">📅</span>
+            <input type="date" class="form-control" id="lic-saida" oninput="calcProgress()">
+          </div>
+          <span class="field-error" id="e-lic-saida">Data de saída obrigatória.</span>
+        </div>
+        <div class="form-group">
+          <label>📅 Data de Retorno <span class="req">*</span></label>
+          <div class="input-icon-wrap">
+            <span class="input-icon">📅</span>
+            <input type="date" class="form-control" id="lic-retorno" oninput="calcProgress()">
+          </div>
+          <span class="field-error" id="e-lic-retorno">Data de retorno obrigatória.</span>
+        </div>
+
+        <div class="form-group full">
+          <div id="lic-timeline" class="timeline-bar" style="display:none">
+            <div class="timeline-labels">
+              <span id="tl-saida">Saída</span>
+              <span id="tl-hoje">Hoje</span>
+              <span id="tl-retorno">Retorno</span>
+            </div>
+            <div class="progress-wrap"><div class="progress-bar" id="lic-progress" style="width:0%"></div></div>
+            <div style="text-align:center;margin-top:8px;font-size:.78rem;color:var(--rosa-700);font-weight:600" id="tl-info"></div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>
+            🏷️ Tipo de Afastamento <span class="req">*</span>
+            <span class="tag-livre">✏️ Livre</span>
+          </label>
+          <div class="input-icon-wrap">
+            <span class="input-icon">🏷️</span>
+            <input type="text" class="form-control" id="lic-tipo"
+                   list="dl-tipos" placeholder="Digite ou escolha da lista…"
+                   autocomplete="off">
+          </div>
+          <datalist id="dl-tipos">
+            <option value="Doença">
+            <option value="Tratamento Médico">
+            <option value="Cirurgia">
+            <option value="Internação Hospitalar">
+            <option value="Acidente de Trabalho">
+            <option value="Doença Profissional">
+            <option value="Acompanhamento Familiar">
+            <option value="Saúde Mental">
+            <option value="Fisioterapia">
+            <option value="Exames / Investigação">
+            <option value="Outro">
+          </datalist>
+          <div class="datalist-hint">💡 Selecione uma sugestão <em>ou</em> digite um tipo personalizado</div>
+          <span class="field-error" id="e-lic-tipo">Informe o tipo de afastamento.</span>
+        </div>
+
+        <div class="form-group">
+          <label>🏥 CID-10</label>
+          <div class="input-icon-wrap">
+            <span class="input-icon">🏥</span>
+            <input type="text" class="form-control" id="lic-cid" placeholder="Ex: J45, M54…" maxlength="10">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>👨‍⚕️ Médico Responsável</label>
+          <div class="input-icon-wrap">
+            <span class="input-icon">👨‍⚕️</span>
+            <input type="text" class="form-control" id="lic-medico" placeholder="Nome do médico">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>🪪 CRM</label>
+          <div class="input-icon-wrap">
+            <span class="input-icon">🪪</span>
+            <input type="text" class="form-control" id="lic-crm" placeholder="CRM/UF">
+          </div>
+        </div>
+
+        <div class="form-group full">
+          <label>📁 Nº Protocolo / SEI</label>
+          <div class="input-icon-wrap">
+            <span class="input-icon">📁</span>
+            <input type="text" class="form-control" id="lic-protocolo" placeholder="Ex: SEI-0001/2025">
+          </div>
+        </div>
+
+        <div class="form-group full">
+          <label>📝 Observações</label>
+          <textarea class="form-control" id="lic-obs" rows="3" placeholder="Informações adicionais…"></textarea>
+        </div>
+
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="fecharModal('licenca')">Cancelar</button>
+      <button class="btn btn-primary" onclick="salvarLicenca()">💾 Salvar Licença</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════ MODAL SERVIDOR ═══════ -->
+<div class="modal-overlay" id="modal-servidor">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="modal-srv-title">👤 Novo Servidor</h3>
+      <button class="modal-close" onclick="fecharModal('servidor')">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="srv-id">
+      <div class="form-grid">
+
+        <div class="form-group full">
+          <label>👤 Nome Completo <span class="req">*</span></label>
+          <div class="input-icon-wrap">
+            <span class="input-icon">👤</span>
+            <input type="text" class="form-control" id="srv-nome" placeholder="Nome completo do servidor">
+          </div>
+          <span class="field-error" id="e-srv-nome">Nome obrigatório.</span>
+        </div>
+
+        <div class="form-group">
+          <label>🔢 Matrícula <span class="req">*</span></label>
+          <div class="input-icon-wrap">
+            <span class="input-icon">🔢</span>
+            <input type="text" class="form-control" id="srv-mat" placeholder="Nº de matrícula">
+          </div>
+          <span class="field-error" id="e-srv-mat">Matrícula obrigatória.</span>
+        </div>
+
+        <div class="form-group">
+          <label>🪪 CPF</label>
+          <div class="input-icon-wrap">
+            <span class="input-icon">🪪</span>
+            <input type="text" class="form-control" id="srv-cpf" placeholder="000.000.000-00" maxlength="14" oninput="mascCPF(this)">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>💼 Cargo / Função</label>
+          <div class="input-icon-wrap">
+            <span class="input-icon">💼</span>
+            <input type="text" class="form-control" id="srv-cargo" placeholder="Ex: Analista, Técnico…">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>
+            🏢 Setor / Departamento <span class="req">*</span>
+            <span class="tag-livre">✏️ Livre</span>
+          </label>
+          <div class="input-icon-wrap">
+            <span class="input-icon">🏢</span>
+            <input type="text" class="form-control" id="srv-setor"
+                   list="dl-setores-srv" placeholder="Digite ou escolha da lista…"
+                   autocomplete="off">
+          </div>
+          <datalist id="dl-setores-srv"></datalist>
+          <div class="datalist-hint">💡 Escolha um setor existente <em>ou</em> digite um novo</div>
+          <span class="field-error" id="e-srv-setor">Setor obrigatório.</span>
+        </div>
+
+        <div class="form-group">
+          <label>📞 Telefone</label>
+          <div class="input-icon-wrap">
+            <span class="input-icon">📞</span>
+            <input type="text" class="form-control" id="srv-tel" placeholder="(61) 90000-0000" maxlength="15" oninput="mascTel(this)">
+          </div>
+        </div>
+
+        <div class="form-group full">
+          <label>📧 E-mail</label>
+          <div class="input-icon-wrap">
+            <span class="input-icon">📧</span>
+            <input type="email" class="form-control" id="srv-email" placeholder="servidor@orgao.gov.br">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>📅 Data de Admissão</label>
+          <input type="date" class="form-control" id="srv-admissao">
+        </div>
+
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="fecharModal('servidor')">Cancelar</button>
+      <button class="btn btn-primary" onclick="salvarServidor()">💾 Salvar Servidor</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════ MODAL VER LICENÇA ═══════ -->
+<div class="modal-overlay" id="modal-ver">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>🔍 Detalhes da Licença</h3>
+      <button class="modal-close" onclick="fecharModal('ver')">✕</button>
+    </div>
+    <div class="modal-body" id="ver-body"></div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="fecharModal('ver')">Fechar</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast-container"></div>
+
+<!-- ═══════ JAVASCRIPT ═══════ -->
+<script>
+/* ──────────────────────────────────────
+   DB LOCAL
+────────────────────────────────────── */
+let DB = { servidores:[], licencas:[], config:{inst:'',rh:'',resp:''} };
+
+function carregarDB(){
+  try{
+    const r=localStorage.getItem('licenca_saude_v2');
+    if(r) DB=JSON.parse(r);
+    if(!DB.config) DB.config={inst:'',rh:'',resp:''};
+  }catch(e){ console.warn('localStorage erro',e); }
+}
+function salvarDB(){ localStorage.setItem('licenca_saude_v2',JSON.stringify(DB)); }
+function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
+
+/* ──────────────────────────────────────
+   MENU HAMBÚRGUER
+────────────────────────────────────── */
+function toggleSidebar() {
+  const sidebar = document.querySelector('.sidebar');
+  const overlay = document.querySelector('.sidebar-overlay');
+  const toggle = document.querySelector('.menu-toggle');
+  
+  sidebar.classList.toggle('open');
+  overlay.classList.toggle('active');
+  toggle.classList.toggle('active');
+  
+  if (sidebar.classList.contains('open')) {
+    toggle.textContent = '✕';
+    toggle.setAttribute('aria-label', 'Fechar menu');
+  } else {
+    toggle.textContent = '☰';
+    toggle.setAttribute('aria-label', 'Abrir menu');
+  }
+}
+
+// Fecha o menu ao clicar em um item de navegação
+document.querySelectorAll('.nav-item').forEach(item => {
+  item.addEventListener('click', function() {
+    if (window.innerWidth <= 768) {
+      const sidebar = document.querySelector('.sidebar');
+      const overlay = document.querySelector('.sidebar-overlay');
+      const toggle = document.querySelector('.menu-toggle');
+      
+      if (sidebar.classList.contains('open')) {
+        sidebar.classList.remove('open');
+        overlay.classList.remove('active');
+        toggle.classList.remove('active');
+        toggle.textContent = '☰';
+        toggle.setAttribute('aria-label', 'Abrir menu');
+      }
+    }
+  });
+});
+
+// Fecha o menu ao redimensionar para desktop
+window.addEventListener('resize', function() {
+  if (window.innerWidth > 768) {
+    const sidebar = document.querySelector('.sidebar');
+    const overlay = document.querySelector('.sidebar-overlay');
+    const toggle = document.querySelector('.menu-toggle');
+    
+    sidebar.classList.remove('open');
+    overlay.classList.remove('active');
+    toggle.classList.remove('active');
+    toggle.textContent = '☰';
+    toggle.setAttribute('aria-label', 'Abrir menu');
+  }
+});
+
+// Fecha o menu com a tecla ESC
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape') {
+    const sidebar = document.querySelector('.sidebar');
+    if (sidebar.classList.contains('open')) {
+      toggleSidebar();
+    }
+  }
+});
+
+/* ──────────────────────────────────────
+   STATUS
+────────────────────────────────────── */
+function calcStatus(lic){
+  const hoje=new Date(); hoje.setHours(0,0,0,0);
+  const ret=new Date(lic.retorno+'T00:00:00');
+  const diff=Math.ceil((ret-hoje)/86400000);
+  if(diff<0)  return {label:'Finalizada',badge:'badge-finalizada',dias:0,diffDias:diff};
+  if(diff===0)return {label:'Vencendo',  badge:'badge-vencendo',  dias:0,diffDias:0};
+  if(diff<=3) return {label:'Crítico',   badge:'badge-critico',   dias:diff,diffDias:diff};
+  return       {label:'Em Licença',      badge:'badge-em-licenca',dias:diff,diffDias:diff};
+}
+function diasChip(st){
+  if(st.label==='Finalizada') return `<span class="dias-chip dias-zero">✅ Encerrada</span>`;
+  if(st.label==='Vencendo')   return `<span class="dias-chip dias-critico">⚠️ Hoje!</span>`;
+  if(st.label==='Crítico')    return `<span class="dias-chip dias-critico">🔴 ${st.dias}d</span>`;
+  return `<span class="dias-chip dias-ok">🕐 ${st.dias}d</span>`;
+}
+function totalDias(lic){
+  const s=new Date(lic.saida+'T00:00:00'),r=new Date(lic.retorno+'T00:00:00');
+  return Math.max(0,Math.ceil((r-s)/86400000)+1);
+}
+
+/* ──────────────────────────────────────
+   NAVEGAÇÃO
+────────────────────────────────────── */
+function goto(page){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-'+page).classList.add('active');
+  const idx={dashboard:0,licencas:1,servidores:2,relatorios:3,configuracoes:4};
+  const navs=document.querySelectorAll('.nav-item');
+  if(navs[idx[page]]) navs[idx[page]].classList.add('active');
+  if(page==='dashboard')    refreshDashboard();
+  if(page==='licencas')     { preencherFiltrosLic(); renderLicencas(); }
+  if(page==='servidores')   renderServidores();
+  if(page==='relatorios')   preencherFiltrosRel();
+  if(page==='configuracoes')carregarConfig();
+  
+  // Fecha o menu mobile ao navegar
+  if (window.innerWidth <= 768) {
+    const sidebar = document.querySelector('.sidebar');
+    const overlay = document.querySelector('.sidebar-overlay');
+    const toggle = document.querySelector('.menu-toggle');
+    if (sidebar.classList.contains('open')) {
+      sidebar.classList.remove('open');
+      overlay.classList.remove('active');
+      toggle.classList.remove('active');
+      toggle.textContent = '☰';
+      toggle.setAttribute('aria-label', 'Abrir menu');
+    }
+  }
+}
+
+/* ──────────────────────────────────────
+   MODAIS
+────────────────────────────────────── */
+function abrirModal(tipo, id=null){
+  if(tipo==='licenca'){
+    limparFormLicenca();
+    popularSelectServidores();
+    if(id){
+      preencherFormLicenca(id);
+      document.getElementById('modal-lic-title').textContent='✏️ Editar Licença';
+    } else {
+      document.getElementById('modal-lic-title').textContent='🏥 Nova Licença de Saúde';
+    }
+    document.getElementById('modal-licenca').classList.add('open');
+    setTimeout(()=>{
+      const el = document.getElementById('lic-servidor');
+      if(el) el.focus();
+    },100);
+
+  } else if(tipo==='servidor'){
+    limparFormServidor();
+    popularDatalistSetores();
+    if(id){
+      preencherFormServidor(id);
+      document.getElementById('modal-srv-title').textContent='✏️ Editar Servidor';
+    } else {
+      document.getElementById('modal-srv-title').textContent='👤 Novo Servidor';
+    }
+    document.getElementById('modal-servidor').classList.add('open');
+    setTimeout(()=>{
+      const el = document.getElementById('srv-nome');
+      if(el) el.focus();
+    },100);
+  }
+}
+function fecharModal(tipo){ document.getElementById('modal-'+tipo).classList.remove('open'); }
+document.querySelectorAll('.modal-overlay').forEach(o=>{
+  o.addEventListener('click',e=>{ if(e.target===o) o.classList.remove('open'); });
+});
+
+/* ──────────────────────────────────────
+   SERVIDORES — CRUD
+────────────────────────────────────── */
+function popularSelectServidores(){
+  const sel=document.getElementById('lic-servidor');
+  const valorAtual=sel.value;
+  sel.innerHTML='<option value="">— Selecione o servidor —</option>'+
+    DB.servidores
+      .slice()
+      .sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR'))
+      .map(s=>`<option value="${s.id}">${s.nome}${s.mat?' (Mat: '+s.mat+')':''}</option>`)
+      .join('');
+  if(valorAtual) sel.value=valorAtual;
+}
+
+function popularDatalistSetores(){
+  const setoresExistentes=[
+    'Administração','Financeiro','Recursos Humanos','TI / Tecnologia',
+    'Saúde','Educação','Jurídico','Compras / Licitações',
+    'Obras / Engenharia','Comunicação','Segurança','Arquivo',
+    ...DB.servidores.map(s=>s.setor).filter(Boolean)
+  ];
+  const unicos=[...new Set(setoresExistentes)].sort((a,b)=>a.localeCompare(b,'pt-BR'));
+  const dl=document.getElementById('dl-setores-srv');
+  dl.innerHTML=unicos.map(s=>`<option value="${s}">`).join('');
+}
+
+function popularDatalistTipos(){
+  const dl=document.getElementById('dl-tipos');
+  const tiposBase=[
+    'Doença','Tratamento Médico','Cirurgia','Internação Hospitalar',
+    'Acidente de Trabalho','Doença Profissional','Acompanhamento Familiar',
+    'Saúde Mental','Fisioterapia','Exames / Investigação','Outro'
+  ];
+  const tiposUsados=DB.licencas.map(l=>l.tipo).filter(Boolean);
+  const unicos=[...new Set([...tiposBase,...tiposUsados])].sort((a,b)=>a.localeCompare(b,'pt-BR'));
+  dl.innerHTML=unicos.map(t=>`<option value="${t}">`).join('');
+}
+
+function limparFormServidor(){
+  ['srv-id','srv-nome','srv-mat','srv-cpf','srv-cargo',
+   'srv-setor','srv-tel','srv-email','srv-admissao']
+    .forEach(id=>{ const el=document.getElementById(id); if(el) el.value=''; });
+  ['e-srv-nome','e-srv-mat','e-srv-setor'].forEach(id=>{
+    document.getElementById(id)?.classList.remove('show');
+  });
+  ['srv-nome','srv-mat','srv-setor'].forEach(id=>{
+    document.getElementById(id)?.classList.remove('error');
+  });
+}
+function preencherFormServidor(id){
+  const s=DB.servidores.find(x=>x.id===id); if(!s) return;
+  document.getElementById('srv-id').value=s.id;
+  document.getElementById('srv-nome').value=s.nome;
+  document.getElementById('srv-mat').value=s.mat;
+  document.getElementById('srv-cpf').value=s.cpf||'';
+  document.getElementById('srv-cargo').value=s.cargo||'';
+  document.getElementById('srv-setor').value=s.setor||'';
+  document.getElementById('srv-tel').value=s.tel||'';
+  document.getElementById('srv-email').value=s.email||'';
+  document.getElementById('srv-admissao').value=s.admissao||'';
+}
+
+function salvarServidor(){
+  const nome  =document.getElementById('srv-nome').value.trim();
+  const mat   =document.getElementById('srv-mat').value.trim();
+  const setor =document.getElementById('srv-setor').value.trim();
+  let ok=true;
+  if(!nome){showErr('srv-nome');ok=false;}else hideErr('srv-nome');
+  if(!mat) {showErr('srv-mat'); ok=false;}else hideErr('srv-mat');
+  if(!setor){showErr('srv-setor');ok=false;}else hideErr('srv-setor');
+  if(!ok) return;
+
+  const id=document.getElementById('srv-id').value;
+  const obj={
+    id:id||uid(), nome, mat, setor,
+    cpf:document.getElementById('srv-cpf').value.trim(),
+    cargo:document.getElementById('srv-cargo').value.trim(),
+    tel:document.getElementById('srv-tel').value.trim(),
+    email:document.getElementById('srv-email').value.trim(),
+    admissao:document.getElementById('srv-admissao').value,
+  };
+
+  if(id){
+    DB.servidores[DB.servidores.findIndex(x=>x.id===id)]=obj;
+    DB.licencas.forEach(l=>{
+      if(l.servidorId===id){
+        l.servidorNome=obj.nome; l.servidorMat=obj.mat;
+        l.servidorSetor=obj.setor; l.servidorCargo=obj.cargo||'—';
+        l.servidorTel=obj.tel||'—'; l.servidorEmail=obj.email||'—';
+      }
+    });
+    toast('Servidor atualizado! O menu de Licenças foi sincronizado.','success');
+  } else {
+    DB.servidores.push(obj);
+    toast(`✅ "${obj.nome}" cadastrado e disponível no menu de Licenças!`,'success');
+  }
+
+  salvarDB();
+  fecharModal('servidor');
+  renderServidores();
+  popularSelectServidores();
+  popularDatalistSetores();
+}
+
+function excluirServidor(id){
+  if(!confirm('Excluir este servidor? As licenças vinculadas serão mantidas.')) return;
+  DB.servidores=DB.servidores.filter(x=>x.id!==id);
+  salvarDB(); renderServidores(); popularSelectServidores();
+  toast('Servidor removido.','warning');
+}
+
+function renderServidores(){
+  const b=(document.getElementById('f-srv-busca')?.value||'').toLowerCase();
+  const lista=DB.servidores.filter(s=>
+    s.nome.toLowerCase().includes(b)||s.mat.toLowerCase().includes(b)
+  );
+  document.getElementById('count-servidores').textContent=`${lista.length} servidor(es)`;
+  const tbody=document.getElementById('servidores-body');
+  if(!lista.length){
+    tbody.innerHTML=`<tr><td colspan="8"><div class="no-data"><div class="no-data-icon">👥</div>Nenhum servidor cadastrado.</div></td></tr>`;
+    return;
+  }
+  tbody.innerHTML=lista.map((s,i)=>{
+    const qLic=DB.licencas.filter(l=>l.servidorId===s.id).length;
+    return `<tr>
+      <td>${i+1}</td>
+      <td><strong>${s.nome}</strong><br><small style="color:var(--cinza-600)">Mat: ${s.mat}</small></td>
+      <td>${s.setor||'—'}</td>
+      <td>${s.cargo||'—'}</td>
+      <td>${s.tel?`<a href="tel:${s.tel}" style="color:var(--rosa-700)">${s.tel}</a>`:'—'}</td>
+      <td>${s.email?`<a href="mailto:${s.email}" style="color:var(--rosa-700);font-size:.78rem">${s.email}</a>`:'—'}</td>
+      <td><span class="badge badge-em-licenca">${qLic}</span></td>
+      <td>
+        <div style="display:flex;gap:5px;flex-wrap:wrap">
+          <button class="btn btn-warning btn-icon btn-sm" onclick="abrirModal('servidor','${s.id}')" title="Editar">✏️</button>
+          <button class="btn btn-danger btn-icon btn-sm" onclick="excluirServidor('${s.id}')" title="Excluir">🗑️</button>
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+/* ──────────────────────────────────────
+   LICENÇAS — CRUD
+────────────────────────────────────── */
+function preencherDadosServidor(){
+  const id=document.getElementById('lic-servidor').value;
+  const box=document.getElementById('srv-info-box');
+  if(!id){ box.style.display='none'; return; }
+  const s=DB.servidores.find(x=>x.id===id);
+  if(!s){ box.style.display='none'; return; }
+  document.getElementById('si-setor').textContent=s.setor||'—';
+  document.getElementById('si-cargo').textContent=s.cargo||'—';
+  document.getElementById('si-tel').textContent=s.tel||'—';
+  box.style.display='block';
+}
+
+function limparFormLicenca(){
+  ['lic-id','lic-cid','lic-medico','lic-crm','lic-protocolo','lic-obs','lic-tipo']
+    .forEach(id=>{ const el=document.getElementById(id); if(el) el.value=''; });
+  document.getElementById('lic-servidor').value='';
+  ['lic-saida','lic-retorno'].forEach(id=>{ document.getElementById(id).value=''; });
+  document.getElementById('lic-timeline').style.display='none';
+  document.getElementById('srv-info-box').style.display='none';
+  ['e-lic-servidor','e-lic-saida','e-lic-retorno','e-lic-tipo'].forEach(id=>{
+    document.getElementById(id)?.classList.remove('show');
+  });
+  popularDatalistTipos();
+}
+
+function preencherFormLicenca(id){
+  const l=DB.licencas.find(x=>x.id===id); if(!l) return;
+  document.getElementById('lic-id').value=l.id;
+  document.getElementById('lic-servidor').value=l.servidorId;
+  document.getElementById('lic-saida').value=l.saida;
+  document.getElementById('lic-retorno').value=l.retorno;
+  document.getElementById('lic-tipo').value=l.tipo;
+  document.getElementById('lic-cid').value=l.cid||'';
+  document.getElementById('lic-medico').value=l.medico||'';
+  document.getElementById('lic-crm').value=l.crm||'';
+  document.getElementById('lic-protocolo').value=l.protocolo||'';
+  document.getElementById('lic-obs').value=l.obs||'';
+  preencherDadosServidor();
+  calcProgress();
+}
+
+function calcProgress(){
+  const saida=document.getElementById('lic-saida').value;
+  const retorno=document.getElementById('lic-retorno').value;
+  const tl=document.getElementById('lic-timeline');
+  if(!saida||!retorno){ tl.style.display='none'; return; }
+  const dS=new Date(saida+'T00:00:00'),dR=new Date(retorno+'T00:00:00');
+  const dH=new Date(); dH.setHours(0,0,0,0);
+  if(dR<dS){ tl.style.display='none'; return; }
+  const total=(dR-dS)/86400000;
+  const dec=Math.min(Math.max((dH-dS)/86400000,0),total);
+  const pct=total>0?Math.round((dec/total)*100):100;
+  document.getElementById('lic-progress').style.width=pct+'%';
+  document.getElementById('tl-saida').textContent=fmtDate(saida);
+  document.getElementById('tl-retorno').textContent=fmtDate(retorno);
+  const falt=Math.ceil((dR-dH)/86400000);
+  document.getElementById('tl-info').textContent=
+    falt>0?`${pct}% decorrido — faltam ${falt} dia(s)`:
+    falt===0?'⚠️ Retorna hoje!':`✅ Licença encerrada há ${Math.abs(falt)} dia(s)`;
+  tl.style.display='block';
+}
+
+function salvarLicenca(){
+  const srv=document.getElementById('lic-servidor').value;
+  const sai=document.getElementById('lic-saida').value;
+  const ret=document.getElementById('lic-retorno').value;
+  const tip=document.getElementById('lic-tipo').value.trim();
+  let ok=true;
+  if(!srv){showErr('lic-servidor');ok=false;}else hideErr('lic-servidor');
+  if(!sai){showErr('lic-saida');ok=false;}else hideErr('lic-saida');
+  if(!ret){showErr('lic-retorno');ok=false;}else hideErr('lic-retorno');
+  if(!tip){showErr('lic-tipo');ok=false;}else hideErr('lic-tipo');
+  if(!ok) return;
+  if(new Date(ret+'T00:00:00')<new Date(sai+'T00:00:00')){
+    toast('Data de retorno não pode ser anterior à saída!','error'); return;
+  }
+  const srvObj=DB.servidores.find(x=>x.id===srv);
+  const id=document.getElementById('lic-id').value;
+  const obj={
+    id:id||uid(), servidorId:srv,
+    servidorNome:srvObj?.nome||'—', servidorMat:srvObj?.mat||'—',
+    servidorSetor:srvObj?.setor||'—', servidorCargo:srvObj?.cargo||'—',
+    servidorTel:srvObj?.tel||'—', servidorEmail:srvObj?.email||'—',
+    saida:sai, retorno:ret, tipo:tip,
+    cid:document.getElementById('lic-cid').value.trim().toUpperCase(),
+    medico:document.getElementById('lic-medico').value.trim(),
+    crm:document.getElementById('lic-crm').value.trim(),
+    protocolo:document.getElementById('lic-protocolo').value.trim(),
+    obs:document.getElementById('lic-obs').value.trim(),
+    criadoEm:id?(DB.licencas.find(x=>x.id===id)?.criadoEm||new Date().toISOString()):new Date().toISOString(),
+  };
+  if(id){
+    DB.licencas[DB.licencas.findIndex(x=>x.id===id)]=obj;
+    toast('Licença atualizada!','success');
+  } else {
+    DB.licencas.push(obj);
+    toast('Licença cadastrada!','success');
+  }
+  salvarDB(); fecharModal('licenca');
+  renderLicencas(); refreshDashboard(); atualizarBadges();
+  popularDatalistTipos();
+}
+
+function excluirLicenca(id){
+  if(!confirm('Excluir esta licença permanentemente?')) return;
+  DB.licencas=DB.licencas.filter(x=>x.id!==id);
+  salvarDB(); renderLicencas(); refreshDashboard(); atualizarBadges();
+  toast('Licença excluída.','warning');
+}
+
+function verLicenca(id){
+  const l=DB.licencas.find(x=>x.id===id); if(!l) return;
+  const st=calcStatus(l); const td=totalDias(l);
+  document.getElementById('ver-body').innerHTML=`
+    <div class="detail-grid">
+      <div class="detail-item full">
+        <div class="d-label">👤 Servidor</div>
+        <div class="d-value" style="font-size:1.1rem;font-weight:700">${l.servidorNome}</div>
+        <div style="font-size:.78rem;color:var(--cinza-600);margin-top:3px">Mat: ${l.servidorMat} · ${l.servidorCargo||'—'}</div>
+      </div>
+      <div class="detail-item"><div class="d-label">🏢 Setor</div><div class="d-value">${l.servidorSetor}</div></div>
+      <div class="detail-item"><div class="d-label">🔖 Status</div><div class="d-value"><span class="badge ${st.badge}">${st.label}</span></div></div>
+      <div class="detail-item"><div class="d-label">📅 Data de Saída</div><div class="d-value">${fmtDate(l.saida)}</div></div>
+      <div class="detail-item"><div class="d-label">📅 Data de Retorno</div><div class="d-value">${fmtDate(l.retorno)}</div></div>
+      <div class="detail-item"><div class="d-label">📆 Total de Dias</div><div class="d-value"><strong>${td} dias</strong></div></div>
+      <div class="detail-item"><div class="d-label">⏳ Dias Restantes</div><div class="d-value">${diasChip(st)}</div></div>
+      <div class="detail-item"><div class="d-label">🏷️ Tipo</div><div class="d-value">${l.tipo}</div></div>
+      <div class="detail-item"><div class="d-label">🏥 CID-10</div><div class="d-value">${l.cid||'—'}</div></div>
+      <div class="detail-item"><div class="d-label">👨‍⚕️ Médico</div><div class="d-value">${l.medico||'—'}</div></div>
+      <div class="detail-item"><div class="d-label">🪪 CRM</div><div class="d-value">${l.crm||'—'}</div></div>
+      <div class="detail-item"><div class="d-label">📁 Protocolo</div><div class="d-value">${l.protocolo||'—'}</div></div>
+      <div class="detail-item"><div class="d-label">📞 Telefone</div><div class="d-value">${l.servidorTel||'—'}</div></div>
+      <div class="detail-item"><div class="d-label">📧 E-mail</div><div class="d-value">${l.servidorEmail||'—'}</div></div>
+      <div class="detail-item full"><div class="d-label">📝 Observações</div><div class="d-value">${l.obs||'—'}</div></div>
+    </div>`;
+  document.getElementById('modal-ver').classList.add('open');
+}
+
+function preencherFiltrosLic(){
+  const setores=[...new Set(DB.licencas.map(l=>l.servidorSetor).filter(Boolean))].sort();
+  const tipos=[...new Set(DB.licencas.map(l=>l.tipo).filter(Boolean))].sort();
+  const fSt=document.getElementById('f-setor');
+  const fTi=document.getElementById('f-tipo');
+  if(fSt) fSt.innerHTML='<option value="">Todos os setores</option>'+setores.map(s=>`<option>${s}</option>`).join('');
+  if(fTi) fTi.innerHTML='<option value="">Todos os tipos</option>'+tipos.map(t=>`<option>${t}</option>`).join('');
+}
+
+function renderLicencas(){
+  const bNome  =(document.getElementById('f-nome')?.value||'').toLowerCase();
+  const bSetor =document.getElementById('f-setor')?.value||'';
+  const bTipo  =document.getElementById('f-tipo')?.value||'';
+  const bStatus=document.getElementById('f-status')?.value||'';
+  let lista=DB.licencas.filter(l=>{
+    const st=calcStatus(l);
+    return l.servidorNome.toLowerCase().includes(bNome)||l.servidorMat.toLowerCase().includes(bNome)
+      ? (!bSetor||l.servidorSetor===bSetor)&&(!bTipo||l.tipo===bTipo)&&(!bStatus||st.label===bStatus)
+      : false;
+  }).sort((a,b)=>a.retorno.localeCompare(b.retorno));
+
+  document.getElementById('count-licencas').textContent=`${lista.length} licença(s)`;
+  const tbody=document.getElementById('licencas-body');
+  if(!lista.length){
+    tbody.innerHTML=`<tr><td colspan="9"><div class="no-data"><div class="no-data-icon">📋</div>Nenhuma licença encontrada.</div></td></tr>`;
+    return;
+  }
+  tbody.innerHTML=lista.map((l,i)=>{
+    const st=calcStatus(l);
+    return `<tr>
+      <td>${i+1}</td>
+      <td><strong>${l.servidorNome}</strong><br><small style="color:var(--cinza-600)">Mat: ${l.servidorMat}</small></td>
+      <td>${l.servidorSetor||'—'}</td>
+      <td><span style="font-size:.78rem">${l.tipo}</span></td>
+      <td>${fmtDate(l.saida)}</td>
+      <td>${fmtDate(l.retorno)}</td>
+      <td>${diasChip(st)}</td>
+      <td><span class="badge ${st.badge}">${st.label}</span></td>
+      <td>
+        <div style="display:flex;gap:4px;flex-wrap:wrap">
+          <button class="btn btn-info btn-icon btn-sm" onclick="verLicenca('${l.id}')" title="Ver">👁️</button>
+          <button class="btn btn-warning btn-icon btn-sm" onclick="abrirModal('licenca','${l.id}')" title="Editar">✏️</button>
+          <button class="btn btn-danger btn-icon btn-sm" onclick="excluirLicenca('${l.id}')" title="Excluir">🗑️</button>
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+/* ──────────────────────────────────────
+   DASHBOARD
+────────────────────────────────────── */
+function refreshDashboard(){
+  const total=DB.licencas.length;
+  const em   =DB.licencas.filter(l=>calcStatus(l).label==='Em Licença').length;
+  const crit =DB.licencas.filter(l=>calcStatus(l).label==='Crítico').length;
+  const fin  =DB.licencas.filter(l=>calcStatus(l).label==='Finalizada').length;
+  const diasA=DB.licencas.filter(l=>calcStatus(l).label!=='Finalizada').reduce((s,l)=>s+calcStatus(l).dias,0);
+  document.getElementById('d-total').textContent=total;
+  document.getElementById('d-em').textContent=em+crit;
+  document.getElementById('d-critico').textContent=crit;
+  document.getElementById('d-fin').textContent=fin;
+  document.getElementById('d-dias-total').textContent=diasA;
+  const ativas=DB.licencas.filter(l=>calcStatus(l).label!=='Finalizada')
+    .sort((a,b)=>calcStatus(a).dias-calcStatus(b).dias).slice(0,8);
+  const dashTb=document.getElementById('dash-table');
+  if(!ativas.length){
+    dashTb.innerHTML=`<tr><td colspan="6"><div class="no-data"><div class="no-data-icon">🎉</div>Nenhuma licença ativa!</div></td></tr>`;
+  } else {
+    dashTb.innerHTML=ativas.map(l=>{
+      const st=calcStatus(l);
+      return `<tr>
+        <td><strong>${l.servidorNome}</strong></td>
+        <td>${l.servidorSetor||'—'}</td>
+        <td>${fmtDate(l.saida)}</td><td>${fmtDate(l.retorno)}</td>
+        <td>${diasChip(st)}</td>
+        <td><span class="badge ${st.badge}">${st.label}</span></td>
+      </tr>`;
+    }).join('');
+  }
+  renderChartTipo(); renderChartSetor(); atualizarBadges();
+}
+
+function atualizarBadges(){
+  const ativas=DB.licencas.filter(l=>calcStatus(l).label!=='Finalizada').length;
+  document.getElementById('badge-ativas').textContent=ativas;
+}
+
+/* ──────────────────────────────────────
+   GRÁFICOS HORIZONTAIS
+────────────────────────────────────── */
+function renderChartTipo(){
+  const freq={};
+  DB.licencas.forEach(l=>{freq[l.tipo]=(freq[l.tipo]||0)+1;});
+  const items=Object.entries(freq).sort((a,b)=>b[1]-a[1]).slice(0,6);
+  const max=items[0]?.[1]||1;
+  const container=document.getElementById('chart-tipo');
+  
+  if(!items.length){
+    container.innerHTML=`<div class="hbar-empty">📊 Sem dados para exibir</div>`;
+    return;
+  }
+
+  container.innerHTML=items.map(([t,n],i)=>`
+    <div class="hbar-item">
+      <span class="hbar-label" title="${t}">${t.length>12?t.slice(0,12)+'…':t}</span>
+      <div class="hbar-track">
+        <div class="hbar-fill cor-${i%6}" style="width:${Math.max((n/max)*100, 8)}%">
+          <span class="hbar-value">${n}</span>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderChartSetor(){
+  const freq={};
+  DB.licencas.filter(l=>calcStatus(l).label!=='Finalizada')
+    .forEach(l=>{freq[l.servidorSetor]=(freq[l.servidorSetor]||0)+1;});
+  const items=Object.entries(freq).sort((a,b)=>b[1]-a[1]).slice(0,6);
+  const max=items[0]?.[1]||1;
+  const container=document.getElementById('chart-setor');
+  
+  if(!items.length){
+    container.innerHTML=`<div class="hbar-empty">📊 Sem dados para exibir</div>`;
+    return;
+  }
+
+  container.innerHTML=items.map(([s,n],i)=>`
+    <div class="hbar-item">
+      <span class="hbar-label" title="${s}">${s.length>12?s.slice(0,12)+'…':s}</span>
+      <div class="hbar-track">
+        <div class="hbar-fill cor-${i%6}" style="width:${Math.max((n/max)*100, 8)}%">
+          <span class="hbar-value">${n}</span>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+/* ──────────────────────────────────────
+   RELATÓRIOS
+────────────────────────────────────── */
+function preencherFiltrosRel(){
+  const setores=[...new Set(DB.licencas.map(l=>l.servidorSetor).filter(Boolean))].sort();
+  const tipos=[...new Set(DB.licencas.map(l=>l.tipo).filter(Boolean))].sort();
+  const rSt=document.getElementById('r-setor');
+  const rTi=document.getElementById('r-tipo');
+  if(rSt) rSt.innerHTML='<option value="">Todos</option>'+setores.map(s=>`<option>${s}</option>`).join('');
+  if(rTi) rTi.innerHTML='<option value="">Todos</option>'+tipos.map(t=>`<option>${t}</option>`).join('');
+}
+
+let _relData=[];
+function gerarRelatorio(){
+  const ini  =document.getElementById('r-ini').value;
+  const fim  =document.getElementById('r-fim').value;
+  const srv  =document.getElementById('r-srv').value.toLowerCase();
+  const setor=document.getElementById('r-setor').value;
+  const tipo =document.getElementById('r-tipo').value;
+  const sta  =document.getElementById('r-status').value;
+  _relData=DB.licencas.filter(l=>{
+    const st=calcStatus(l);
+    if(ini&&l.saida<ini)return false;
+    if(fim&&l.saida>fim)return false;
+    if(srv&&!l.servidorNome.toLowerCase().includes(srv)&&!l.servidorMat.toLowerCase().includes(srv))return false;
+    if(setor&&l.servidorSetor!==setor)return false;
+    if(tipo&&l.tipo!==tipo)return false;
+    if(sta&&st.label!==sta)return false;
+    return true;
+  }).sort((a,b)=>a.retorno.localeCompare(b.retorno));
+
+  const total=_relData.length;
+  const em   =_relData.filter(l=>calcStatus(l).label==='Em Licença').length;
+  const crit =_relData.filter(l=>calcStatus(l).label==='Crítico').length;
+  const fin  =_relData.filter(l=>calcStatus(l).label==='Finalizada').length;
+  const diasS=_relData.reduce((s,l)=>s+totalDias(l),0);
+  document.getElementById('rel-cards').innerHTML=`
+    <div class="card-stat c-rosa"><div class="stat-icon">📋</div><div class="stat-info"><h3>${total}</h3><p>Licenças</p></div></div>
+    <div class="card-stat c-vermelho"><div class="stat-icon">🏥</div><div class="stat-info"><h3>${em+crit}</h3><p>Ativas</p></div></div>
+    <div class="card-stat c-amarelo"><div class="stat-icon">⚠️</div><div class="stat-info"><h3>${crit}</h3><p>Críticas</p></div></div>
+    <div class="card-stat c-verde"><div class="stat-icon">✅</div><div class="stat-info"><h3>${fin}</h3><p>Finalizadas</p></div></div>
+    <div class="card-stat c-azul"><div class="stat-icon">📅</div><div class="stat-info"><h3>${diasS}</h3><p>Total de Dias</p></div></div>`;
+  document.getElementById('rel-count').textContent=`${total} registro(s)`;
+  const tbody=document.getElementById('rel-body');
+  if(!_relData.length){
+    tbody.innerHTML=`<tr><td colspan="13"><div class="no-data"><div class="no-data-icon">📄</div>Nenhum resultado.</div></td></tr>`;
+  } else {
+    tbody.innerHTML=_relData.map((l,i)=>{
+      const st=calcStatus(l);
+      return `<tr>
+        <td>${i+1}</td>
+        <td><strong>${l.servidorNome}</strong><br><small>${l.servidorMat}</small></td>
+        <td>${l.servidorSetor}</td><td>${l.servidorCargo||'—'}</td>
+        <td style="font-size:.75rem">${l.tipo}</td>
+        <td>${fmtDate(l.saida)}</td><td>${fmtDate(l.retorno)}</td>
+        <td>${totalDias(l)}</td><td>${diasChip(st)}</td>
+        <td><span class="badge ${st.badge}" style="font-size:.68rem">${st.label}</span></td>
+        <td>${l.servidorTel||'—'}</td><td>${l.servidorEmail||'—'}</td>
+        <td style="font-size:.75rem">${l.obs||'—'}</td>
+      </tr>`;
+    }).join('');
+  }
+  document.getElementById('rel-resultado').style.display='block';
+}
+
+function limparFiltrosRel(){
+  ['r-ini','r-fim','r-srv'].forEach(id=>document.getElementById(id).value='');
+  ['r-setor','r-tipo','r-status'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('rel-resultado').style.display='none';
+}
+
+/* ──────────────────────────────────────
+   PDF
+────────────────────────────────────── */
+function exportarPDF(){
+  if(!_relData.length){toast('Gere o relatório primeiro!','warning');return;}
+  const cfg=DB.config;
+  const w=window.open('','_blank');
+  const linhas=_relData.map((l,i)=>{
+    const st=calcStatus(l);
+    const cor=st.label==='Finalizada'?'#d4edda':st.label==='Crítico'?'#fde8e6':st.label==='Vencendo'?'#fff3cd':'#fdeef5';
+    return `<tr style="background:${i%2===0?cor:'#fff'}">
+      <td>${i+1}</td><td>${l.servidorNome}<br><small>${l.servidorMat}</small></td>
+      <td>${l.servidorSetor}</td><td>${l.tipo}</td>
+      <td>${fmtDate(l.saida)}</td><td>${fmtDate(l.retorno)}</td>
+      <td>${totalDias(l)}</td><td>${st.dias>0?st.dias+'d':'—'}</td>
+      <td>${st.label}</td><td>${l.servidorTel||'—'}</td><td>${l.servidorEmail||'—'}</td>
+    </tr>`;
+  }).join('');
+  w.document.write(`<!DOCTYPE html><html lang="pt-BR"><head>
+    <meta charset="UTF-8"><title>Relatório Licenças</title>
+    <style>
+      body{font-family:'Segoe UI',sans-serif;font-size:11px;color:#333;padding:24px;background:#fff}
+      h1{font-size:17px;color:#a01560;margin-bottom:3px}
+      .meta{font-size:10px;color:#999;margin-bottom:16px;border-bottom:2px solid #e8328f;padding-bottom:10px}
+      .sumario{display:flex;gap:16px;margin-bottom:16px}
+      .sum-box{background:#fdeef5;border-left:3px solid #e8328f;padding:8px 12px;border-radius:6px}
+      .sum-box b{display:block;font-size:16px;color:#a01560}
+      .sum-box span{font-size:9px;color:#666}
+      table{width:100%;border-collapse:collapse}
+      th{background:#a01560;color:#fff;padding:7px 8px;font-size:9px;text-align:left}
+      td{padding:6px 8px;border-bottom:1px solid #f0d0e0;font-size:10px}
+      .footer{margin-top:20px;font-size:9px;color:#aaa;border-top:1px solid #f0d0e0;padding-top:8px;text-align:center}
+    </style>
+  </head><body>
+    <h1>🏥 Relatório de Licenças de Saúde</h1>
+    <div class="meta">${cfg.inst||'Organização'} — ${cfg.rh||'RH'} | Gerado: ${new Date().toLocaleString('pt-BR')} | Resp.: ${cfg.resp||'—'}</div>
+    <div class="sumario">
+      <div class="sum-box"><b>${_relData.length}</b><span>Total</span></div>
+      <div class="sum-box"><b>${_relData.filter(l=>calcStatus(l).label!=='Finalizada').length}</b><span>Ativas</span></div>
+      <div class="sum-box"><b>${_relData.filter(l=>calcStatus(l).label==='Finalizada').length}</b><span>Finalizadas</span></div>
+      <div class="sum-box"><b>${_relData.reduce((s,l)=>s+totalDias(l),0)}</b><span>Dias</span></div>
+    </div>
+    <table><thead><tr>
+      <th>#</th><th>Servidor</th><th>Setor</th><th>Tipo</th>
+      <th>Saída</th><th>Retorno</th><th>Dias</th><th>Rest.</th>
+      <th>Status</th><th>Telefone</th><th>E-mail</th>
+    </tr></thead><tbody>${linhas}</tbody></table>
+    <div class="footer">LicençaSaúde v2.1 · ${new Date().getFullYear()}</div>
+  </body></html>`);
+  w.document.close();
+  setTimeout(()=>w.print(),700);
+}
+
+/* ──────────────────────────────────────
+   XLS
+────────────────────────────────────── */
+function exportarXLS(){
+  if(!_relData.length){toast('Gere o relatório primeiro!','warning');return;}
+  const h='Nº;Servidor;Matrícula;Setor;Cargo;Tipo;CID-10;Saída;Retorno;Total Dias;Dias Rest.;Status;Médico;CRM;Protocolo;Telefone;E-mail;Obs.';
+  const rows=_relData.map((l,i)=>{
+    const st=calcStatus(l);
+    return [i+1,`"${l.servidorNome}"`,l.servidorMat,`"${l.servidorSetor}"`,`"${l.servidorCargo||''}"`,
+      `"${l.tipo}"`,l.cid||'',l.saida,l.retorno,totalDias(l),st.dias>0?st.dias:0,st.label,
+      `"${l.medico||''}"`,l.crm||'',`"${l.protocolo||''}"`,
+      `"${l.servidorTel||''}"`,`"${l.servidorEmail||''}"`,`"${l.obs||''}"`].join(';');
+  });
+  const csv=[h,...rows].join('\n');
+  const blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download=`licencas_${new Date().toISOString().slice(0,10)}.csv`;
+  a.click(); URL.revokeObjectURL(a.href);
+  toast('XLS exportado! Abra no Excel.','success');
+}
+
+/* ──────────────────────────────────────
+   CONFIGURAÇÕES / BACKUP
+────────────────────────────────────── */
+function carregarConfig(){
+  document.getElementById('cfg-inst').value=DB.config.inst||'';
+  document.getElementById('cfg-rh').value=DB.config.rh||'';
+  document.getElementById('cfg-resp').value=DB.config.resp||'';
+}
+function salvarConfig(){
+  DB.config.inst=document.getElementById('cfg-inst').value.trim();
+  DB.config.rh  =document.getElementById('cfg-rh').value.trim();
+  DB.config.resp=document.getElementById('cfg-resp').value.trim();
+  salvarDB(); toast('Configurações salvas!','success');
+}
+function exportarBackup(){
+  const blob=new Blob([JSON.stringify(DB,null,2)],{type:'application/json'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download=`backup_licencas_${new Date().toISOString().slice(0,10)}.json`;
+  a.click(); toast('Backup exportado!','success');
+}
+function importarBackup(e){
+  const file=e.target.files[0]; if(!file) return;
+  const reader=new FileReader();
+  reader.onload=ev=>{
+    try{
+      const d=JSON.parse(ev.target.result);
+      if(!d.licencas||!d.servidores) throw new Error('inválido');
+      if(!confirm(`Importar ${d.licencas.length} licenças e ${d.servidores.length} servidores? Os dados atuais serão substituídos.`)) return;
+      DB=d; salvarDB(); refreshDashboard();
+      popularSelectServidores(); popularDatalistSetores(); popularDatalistTipos();
+      toast('Backup importado com sucesso!','success');
+    }catch{ toast('Arquivo inválido!','error'); }
+  };
+  reader.readAsText(file);
+  e.target.value='';
+}
+function limparTudo(){
+  if(!confirm('⚠️ Apagar TODOS os dados?')) return;
+  if(!confirm('✅ Confirme novamente.')) return;
+  DB={servidores:[],licencas:[],config:DB.config};
+  salvarDB(); refreshDashboard(); renderLicencas(); renderServidores();
+  popularSelectServidores(); popularDatalistSetores(); popularDatalistTipos();
+  toast('Todos os dados apagados.','warning');
+}
+
+/* ──────────────────────────────────────
+   UTILITÁRIOS
+────────────────────────────────────── */
+function fmtDate(s){
+  if(!s) return '—';
+  const [y,m,d]=s.split('-'); return `${d}/${m}/${y}`;
+}
+function showErr(campo){
+  document.getElementById(campo)?.classList.add('error');
+  document.getElementById('e-'+campo)?.classList.add('show');
+}
+function hideErr(campo){
+  document.getElementById(campo)?.classList.remove('error');
+  document.getElementById('e-'+campo)?.classList.remove('show');
+}
+function toast(msg,tipo='info'){
+  const c=document.getElementById('toast-container');
+  const el=document.createElement('div');
+  el.className=`toast toast-${tipo}`;
+  el.innerHTML=`<span>${{success:'✅',error:'❌',warning:'⚠️',info:'💬'}[tipo]||'ℹ️'}</span>${msg}`;
+  c.appendChild(el);
+  setTimeout(()=>{el.style.opacity='0';el.style.transition='opacity .4s';setTimeout(()=>el.remove(),400);},3500);
+}
+function mascCPF(el){
+  let v=el.value.replace(/\D/g,'');
+  v=v.replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d{1,2})$/,'$1-$2');
+  el.value=v;
+}
+function mascTel(el){
+  let v=el.value.replace(/\D/g,'');
+  v=v.replace(/^(\d{2})(\d)/,'($1) $2').replace(/(\d{5})(\d)/,'$1-$2');
+  el.value=v;
+}
+function atualizarRelogio(){
+  const now=new Date();
+  const el=document.getElementById('sidebar-clock');
+  const ed=document.getElementById('sidebar-date');
+  if(el) el.textContent=now.toLocaleTimeString('pt-BR');
+  if(ed) ed.textContent=now.toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'short'});
+}
+
+/* ──────────────────────────────────────
+   INIT
+────────────────────────────────────── */
+carregarDB();
+popularSelectServidores();
+popularDatalistSetores();
+popularDatalistTipos();
+refreshDashboard();
+atualizarRelogio();
+setInterval(atualizarRelogio,1000);
+setInterval(()=>{ refreshDashboard(); atualizarBadges(); },60000);
+</script>
+</body>
+</html>
